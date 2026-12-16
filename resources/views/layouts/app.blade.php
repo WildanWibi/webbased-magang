@@ -10,15 +10,23 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-paper text-ink flex flex-col">
+<body class="flex min-h-screen flex-col bg-paper text-ink">
+    @php
+        $navItems = [
+            ['label' => 'Dashboard', 'route' => 'dashboard', 'pattern' => 'dashboard'],
+            ['label' => 'Departemen', 'route' => 'departments.index', 'pattern' => 'departments.*'],
+            ['label' => 'Data Pegawai', 'route' => 'employees.index', 'pattern' => 'employees.*'],
+            ['label' => 'Project', 'route' => 'projects.index', 'pattern' => 'projects.*'],
+        ];
+    @endphp
+
     <a href="#main-content"
         class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-crimson focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">
         Lompat ke konten utama
     </a>
 
-    <!-- Top Navigation Bar (Indoprima Deep Navy + 2px Indoprima Red Structural Rule) -->
     <header class="sticky top-0 z-30 border-t-2 border-crimson bg-navy-deep text-white">
-        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto flex h-16 max-w-[90rem] items-center justify-between px-4 sm:px-6 lg:px-8">
             <div class="flex items-center gap-8">
                 <a href="{{ route('dashboard') }}" class="flex items-baseline gap-2 py-1">
                     <span class="text-base font-bold tracking-tight text-white">INDOPRIMA</span>
@@ -26,20 +34,11 @@
                 </a>
 
                 <nav class="hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
-                    <a href="{{ route('dashboard') }}"
-                        class="relative flex h-16 items-center px-3 text-sm font-medium transition-colors {{ request()->routeIs('dashboard') ? 'text-white' : 'text-[#c4d1e3] hover:text-white' }}">
-                        Dashboard
-                        @if (request()->routeIs('dashboard'))
-                            <span class="absolute inset-x-3 bottom-0 h-0.5 bg-crimson" aria-hidden="true"></span>
-                        @endif
-                    </a>
-                    <a href="{{ route('employees.index') }}"
-                        class="relative flex h-16 items-center px-3 text-sm font-medium transition-colors {{ request()->routeIs('employees.*') ? 'text-white' : 'text-[#c4d1e3] hover:text-white' }}">
-                        Data Pegawai
-                        @if (request()->routeIs('employees.*'))
-                            <span class="absolute inset-x-3 bottom-0 h-0.5 bg-crimson" aria-hidden="true"></span>
-                        @endif
-                    </a>
+                    @foreach ($navItems as $item)
+                        <x-nav-link :href="route($item['route'])" :active="request()->routeIs($item['pattern'])">
+                            {{ $item['label'] }}
+                        </x-nav-link>
+                    @endforeach
                 </nav>
             </div>
 
@@ -68,17 +67,13 @@
             </button>
         </div>
 
-        <!-- Mobile Menu -->
         <div id="mobile-nav-menu" class="hidden border-t border-white/10 bg-navy-deep px-4 pb-4 pt-2 md:hidden">
             <nav class="space-y-1" aria-label="Navigasi seluler">
-                <a href="{{ route('dashboard') }}"
-                    class="flex min-h-11 items-center rounded px-3 text-sm font-medium {{ request()->routeIs('dashboard') ? 'bg-white/10 text-white' : 'text-[#c4d1e3] hover:bg-white/5 hover:text-white' }}">
-                    Dashboard
-                </a>
-                <a href="{{ route('employees.index') }}"
-                    class="flex min-h-11 items-center rounded px-3 text-sm font-medium {{ request()->routeIs('employees.*') ? 'bg-white/10 text-white' : 'text-[#c4d1e3] hover:bg-white/5 hover:text-white' }}">
-                    Data Pegawai
-                </a>
+                @foreach ($navItems as $item)
+                    <x-nav-link :href="route($item['route'])" :active="request()->routeIs($item['pattern'])" mobile>
+                        {{ $item['label'] }}
+                    </x-nav-link>
+                @endforeach
             </nav>
             <div class="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
                 <div>
@@ -96,9 +91,8 @@
         </div>
     </header>
 
-    <!-- Page Subheader -->
     <div class="border-b border-hairline bg-surface">
-        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-8">
+        <div class="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-8">
             <div>
                 <h1 class="text-xl font-bold tracking-tight text-ink sm:text-2xl">@yield('page-title', 'Dashboard')</h1>
                 @hasSection('page-subtitle')
@@ -111,8 +105,7 @@
         </div>
     </div>
 
-    <!-- Main Content -->
-    <main id="main-content" class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+    <main id="main-content" class="mx-auto w-full max-w-[90rem] flex-1 px-4 py-6 sm:px-6 lg:px-8">
         @if (session('success'))
             <div class="mb-6 flex items-center gap-3 rounded-xs border border-[#166534]/30 bg-[#dcfce7] px-4 py-3 text-sm font-medium text-[#166534]" role="status">
                 <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
@@ -126,7 +119,7 @@
     </main>
 
     <footer class="border-t border-hairline bg-surface">
-        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted sm:px-6 lg:px-8">
+        <div class="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted sm:px-6 lg:px-8">
             <span>PT. Indoprima Gemilang, Sistem Informasi Manajemen Pegawai</span>
             <span class="font-mono">HRIS v1.0</span>
         </div>

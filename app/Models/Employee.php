@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,17 +11,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Employee extends Model
 {
     use HasFactory;
-
-    public const UNDERPERFORM_THRESHOLD = 70;
-
-    public const DEPARTEMEN_OPTIONS = [
-        'IT',
-        'Produksi',
-        'HRD',
-        'Finance',
-        'Marketing',
-        'Operasional',
-    ];
 
     public const STATUS_KEPEGAWAIAN_OPTIONS = [
         'Tetap',
@@ -46,8 +36,6 @@ class Employee extends Model
         'status_aktif',
         'tanggal_masuk',
         'gaji_pokok',
-        'skor_kinerja',
-        'catatan_kinerja',
         'alamat',
     ];
 
@@ -57,7 +45,6 @@ class Employee extends Model
             'status_aktif' => 'boolean',
             'tanggal_masuk' => 'date',
             'gaji_pokok' => 'integer',
-            'skor_kinerja' => 'integer',
         ];
     }
 
@@ -71,32 +58,62 @@ class Employee extends Model
         return $this->hasMany(Project::class, 'pic_employee_id');
     }
 
-    public function getIsUnderperformAttribute(): bool
+    public function scopeActive(Builder $query): Builder
     {
-        return $this->skor_kinerja < self::UNDERPERFORM_THRESHOLD;
+        return $query->where('status_aktif', true);
     }
 
-    public function getKategoriKinerjaAttribute(): string
+    public function scopeFilter(Builder $query, array $filters): Builder
     {
-        if ($this->skor_kinerja >= 85) {
-            return 'Sangat Baik';
+        $search = trim((string) ($filters['search'] ?? ''));
+        if ($search !== '') {
+            $query->where(function (Builder $nested) use ($search) {
+                $nested->where('nama_lengkap', 'like', "%{$search}%")
+                    ->orWhere('nip', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('jabatan', 'like', "%{$search}%");
+            });
         }
 
-        if ($this->skor_kinerja >= self::UNDERPERFORM_THRESHOLD) {
-            return 'Baik';
+        if (! empty($filters['department_id'])) {
+            $query->where('department_id', $filters['department_id']);
+        } elseif (! empty($filters['departemen'])) {
+            $query->where('departemen', $filters['departemen']);
         }
 
-        return 'Underperform';
+        if (! empty($filters['status_kepegawaian'])) {
+            $query->where('status_kepegawaian', $filters['status_kepegawaian']);
+        }
+
+        $statusAktif = $filters['status_aktif'] ?? null;
+        if ($statusAktif === '1' || $statusAktif === '0') {
+            $query->where('status_aktif', $statusAktif === '1');
+        }
+
+        return $query;
     }
 
     public function getInisialAttribute(): string
     {
         $words = preg_split('/\s+/', trim($this->nama_lengkap)) ?: [];
         $initials = '';
+
         foreach (array_slice($words, 0, 2) as $word) {
             $initials .= mb_strtoupper(mb_substr($word, 0, 1));
         }
 
         return $initials ?: 'PG';
+    }
+
+    public static function nextNip(): string
+    {
+        $year = now()->format('Y');
+        $sequence = (int) static::max('id') + 1;
+
+        while (static::where('nip', $nip = sprintf('IPG-%s-%03d', $year, $sequence))->exists()) {
+            $sequence++;
+        }
+
+        return $nip;
     }
 }

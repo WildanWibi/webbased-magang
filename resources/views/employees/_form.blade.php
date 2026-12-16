@@ -1,13 +1,4 @@
-@if ($errors->any())
-    <div class="mb-6 rounded-xs border border-[#9f1239]/30 bg-[#ffe4e6] px-4 py-3 text-sm text-[#9f1239]" role="alert">
-        <p class="font-semibold">Periksa kembali isian formulir berikut:</p>
-        <ul class="mt-1 list-disc space-y-0.5 pl-5 text-xs">
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
+<x-form-errors />
 
 <div class="grid gap-5 md:grid-cols-2">
     <div>
@@ -69,15 +60,17 @@
     </div>
 
     <div>
-        <label for="departemen" class="mb-1.5 block text-sm font-medium text-ink">Departemen <span class="text-crimson">*</span></label>
-        <select id="departemen" name="departemen" required
-            class="min-h-11 w-full rounded border bg-surface px-3.5 py-2 text-sm text-ink focus:border-ink {{ $errors->has('departemen') ? 'border-crimson' : 'border-hairline' }}">
+        <label for="department_id" class="mb-1.5 block text-sm font-medium text-ink">Departemen <span class="text-crimson">*</span></label>
+        <select id="department_id" name="department_id" required
+            class="min-h-11 w-full rounded border bg-surface px-3.5 py-2 text-sm text-ink focus:border-ink {{ $errors->has('department_id') ? 'border-crimson' : 'border-hairline' }}">
             <option value="">Pilih departemen</option>
-            @foreach ($departemenOptions as $dept)
-                <option value="{{ $dept }}" @selected(old('departemen', $employee->departemen ?? '') === $dept)>{{ $dept }}</option>
+            @foreach ($departments as $dept)
+                <option value="{{ $dept->id }}" @selected((string) old('department_id', $employee->department_id ?? ($selectedDepartmentId ?? '')) === (string) $dept->id)>
+                    {{ $dept->nama }}{{ $dept->status_aktif ? '' : ' (Non-aktif)' }}
+                </option>
             @endforeach
         </select>
-        @error('departemen')
+        @error('department_id')
             <p class="mt-1 text-xs font-medium text-crimson">{{ $message }}</p>
         @enderror
     </div>

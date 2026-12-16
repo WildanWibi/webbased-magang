@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\EmployeeRequest;
+use App\Models\Department;
 use App\Models\Employee;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,56 +13,44 @@ class EmployeeController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Employee::query();
+        $filters = $request->only([
+            'search',
+            'department_id',
+            'departemen',
+            'status_kepegawaian',
+            'status_aktif',
+        ]);
 
-        if ($search = trim((string) $request->input('search', ''))) {
-            $query->where(function ($q) use ($search) {
-                $q->where('nama_lengkap', 'like', "%{$search}%")
-                    ->orWhere('nip', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('jabatan', 'like', "%{$search}%");
-            });
-        }
-
-        if ($departemen = $request->input('departemen')) {
-            $query->where('departemen', $departemen);
-        }
-
-        if ($statusKepegawaian = $request->input('status_kepegawaian')) {
-            $query->where('status_kepegawaian', $statusKepegawaian);
-        }
-
-        $statusAktif = $request->input('status_aktif');
-        if ($statusAktif === '1' || $statusAktif === '0') {
-            $query->where('status_aktif', $statusAktif === '1');
-        }
-
-        $employees = $query
+        $employees = Employee::query()
+            ->with('department')
+            ->filter($filters)
             ->latest()
+            ->latest('id')
             ->paginate(10)
             ->withQueryString();
 
         return view('employees.index', [
             'employees' => $employees,
-            'departemenOptions' => Employee::DEPARTEMEN_OPTIONS,
+            'departments' => Department::orderBy('nama')->get(),
             'statusKepegawaianOptions' => Employee::STATUS_KEPEGAWAIAN_OPTIONS,
-            'filters' => $request->only(['search', 'departemen', 'status_kepegawaian', 'status_aktif']),
+            'filters' => $filters,
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         return view('employees.create', [
-            'departemenOptions' => Employee::DEPARTEMEN_OPTIONS,
+            'departments' => Department::active()->orderBy('nama')->get(),
             'statusKepegawaianOptions' => Employee::STATUS_KEPEGAWAIAN_OPTIONS,
             'jenisKelaminOptions' => Employee::JENIS_KELAMIN_OPTIONS,
-            'suggestedNip' => $this->generateNextNip(),
+            'suggestedNip' => Employee::nextNip(),
+            'selectedDepartmentId' => $request->integer('department_id') ?: null,
         ]);
     }
 
     public function store(EmployeeRequest $request): RedirectResponse
     {
-        $employee = Employee::create($request->validated());
+        $employee = Employee::create($this->withSyncedDepartmentName($request->validated()));
 
         return redirect()
             ->route('employees.index')
@@ -70,6 +59,8 @@ class EmployeeController extends Controller
 
     public function show(Employee $employee): View
     {
+        $employee->load(['department', 'projects.department']);
+
         return view('employees.show', [
             'employee' => $employee,
         ]);
@@ -79,7 +70,11 @@ class EmployeeController extends Controller
     {
         return view('employees.edit', [
             'employee' => $employee,
-            'departemenOptions' => Employee::DEPARTEMEN_OPTIONS,
+            'departments' => Department::query()
+                ->active()
+                ->orWhere('id', $employee->department_id)
+                ->orderBy('nama')
+                ->get(),
             'statusKepegawaianOptions' => Employee::STATUS_KEPEGAWAIAN_OPTIONS,
             'jenisKelaminOptions' => Employee::JENIS_KELAMIN_OPTIONS,
         ]);
@@ -87,7 +82,7 @@ class EmployeeController extends Controller
 
     public function update(EmployeeRequest $request, Employee $employee): RedirectResponse
     {
-        $employee->update($request->validated());
+        $employee->update($this->withSyncedDepartmentName($request->validated()));
 
         return redirect()
             ->route('employees.index')
@@ -104,11 +99,10 @@ class EmployeeController extends Controller
             ->with('success', "Data pegawai {$nama} berhasil dihapus.");
     }
 
-    private function generateNextNip(): string
+    private function withSyncedDepartmentName(array $data): array
     {
-        $year = now()->format('Y');
-        $nextNumber = (int) Employee::max('id') + 1;
+        $data['departemen'] = Department::findOrFail($data['department_id'])->nama;
 
-        return sprintf('IPG-%s-%03d', $year, $nextNumber);
+        return $data;
     }
 }

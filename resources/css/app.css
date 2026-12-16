@@ -22,10 +22,16 @@
 @layer base {
     html {
         scroll-behavior: smooth;
+        scrollbar-gutter: stable;
     }
 
     body {
         @apply bg-paper text-ink antialiased;
+    }
+
+    input,
+    textarea {
+        caret-color: #d92033;
     }
 
     ::selection {
@@ -41,4 +47,161 @@
         outline: 2px solid #d92033;
         outline-offset: 2px;
     }
+}
+
+/* Custom scrollbar themed to the Indoprima palette (Chromium/WebKit & Firefox). */
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: #6d7c96 #eef0f4;
+    }
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background-color: #eef0f4;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: #6d7c96;
+    border-radius: 2px;
+    border: 1px solid #eef0f4;
+    transition: background-color 150ms ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: #002e6e;
+}
+
+::-webkit-scrollbar-thumb:active {
+    background-color: #03214a;
+}
+
+::-webkit-scrollbar-corner {
+    background-color: #eef0f4;
+}
+
+/* Custom select component (replaces the native OS dropdown popup). */
+.custom-select {
+    position: relative;
+    display: inline-block;
+}
+
+.custom-select-native {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.custom-select-trigger {
+    display: flex;
+    width: 100%;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-radius: 0.25rem;
+    border: 1px solid #d8dce2;
+    background-color: #ffffff;
+    padding: 0.5rem 0.75rem 0.5rem 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: #111111;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.custom-select-trigger:hover:not(:disabled) {
+    border-color: #002e6e;
+}
+
+.custom-select.is-open .custom-select-trigger {
+    border-color: #03214a;
+    box-shadow: 0 0 0 3px rgba(0, 46, 110, 0.12);
+}
+
+.custom-select-trigger.is-error {
+    border-color: #d92033;
+}
+
+.custom-select-trigger:disabled {
+    cursor: not-allowed;
+    background-color: #f5f6f8;
+    color: #5f6360;
+}
+
+.custom-select-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.custom-select-label.is-placeholder {
+    color: #5f6360;
+}
+
+.custom-select-chevron {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    color: #03214a;
+    transition: transform 150ms ease;
+}
+
+.custom-select.is-open .custom-select-chevron {
+    transform: rotate(180deg);
+}
+
+.custom-select-listbox {
+    position: fixed;
+    z-index: 60;
+    margin: 0;
+    list-style: none;
+    overflow-y: auto;
+    border-radius: 0.25rem;
+    border: 1px solid #c5cbd4;
+    background-color: #ffffff;
+    padding: 0.25rem;
+    box-shadow: 0 10px 24px -6px rgba(3, 33, 74, 0.18), 0 4px 10px -4px rgba(17, 17, 17, 0.08);
+}
+
+.custom-select-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-radius: 2px;
+    padding: 0.5rem 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: #111111;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 100ms ease, color 100ms ease;
+}
+
+.custom-select-option.is-highlighted {
+    background-color: #e8eef7;
+    color: #03214a;
+}
+
+.custom-select-option[aria-selected='true'] {
+    background-color: #03214a;
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.custom-select-check {
+    width: 0.9rem;
+    height: 0.9rem;
+    flex-shrink: 0;
 }

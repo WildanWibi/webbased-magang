@@ -13,11 +13,15 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@indoprima.co.id'],
             [
-                'name' => 'Admin HRD Indoprima',
+                'name' => 'Admin Indoprima',
                 'password' => Hash::make('password123'),
             ]
         );
 
-        $this->call(EmployeeSeeder::class);
+        $this->call([
+            DepartmentSeeder::class,
+            EmployeeSeeder::class,
+            ProjectSeeder::class,
+        ]);
     }
 }

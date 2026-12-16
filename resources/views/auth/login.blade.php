@@ -12,7 +12,6 @@
 </head>
 <body class="min-h-screen border-t-4 border-crimson bg-paper text-ink">
     <main class="mx-auto grid min-h-screen max-w-6xl items-center gap-12 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <!-- Left Context Panel -->
         <section class="space-y-8 lg:col-span-6">
             <div class="space-y-4">
                 <div class="flex items-baseline gap-2.5">
@@ -41,7 +40,6 @@
             </div>
         </section>
 
-        <!-- Right Login Ledger -->
         <section class="lg:col-span-6">
             <div class="mx-auto w-full max-w-md rounded-xs border border-hairline bg-surface p-7 sm:p-8">
                 <div class="border-b border-hairline pb-4">

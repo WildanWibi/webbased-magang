@@ -15,7 +15,6 @@ return new class extends Migration
             $table->foreignId('department_id')->constrained('departments')->cascadeOnDelete();
             $table->foreignId('pic_employee_id')->nullable()->constrained('employees')->nullOnDelete();
             $table->enum('status', ['Perencanaan', 'Ongoing', 'Done', 'Ditunda'])->default('Ongoing')->index();
-            $table->unsignedTinyInteger('progres')->default(0);
             $table->date('tanggal_mulai');
             $table->date('target_selesai');
             $table->text('deskripsi')->nullable();
